@@ -17,7 +17,7 @@ Pipeline (all plain Euclidean geometry, no GPU, runs in about a second):
      hang out of the open ends of the mesh;
   5. sweep a capsule of constant radius along the route. For every sample,
      compute the exact distance from the route point to the nearest mesh
-     triangle (closest point on triangle, Ericson 2005, 5.1.5), report that
+     triangle (closest point on triangle), report that
      as the wall distance, and report clearance = wall distance - capsule
      radius. Clearance < 0 means the capsule surface is inside the wall.
 
