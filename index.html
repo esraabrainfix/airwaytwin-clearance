@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirwayTwin</title>
+<style>
+  :root{
+    --navy:#0a1929; --navy2:#0f2438; --line:#1d3b52;
+    --white:#eef6fb; --dim:#9fb6c6; --cyan:#22d3ee; --cyan-dim:#0e7490;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--navy);color:var(--white);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:56px 24px 80px}
+  header h1{margin:0 0 10px;font-size:40px;letter-spacing:-.5px}
+  header h1 span{color:var(--cyan)}
+  .lede{margin:0;color:var(--dim);font-size:18px;max-width:70ch}
+  .bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:34px 0 10px}
+  input[type=search]{
+    flex:1 1 260px;min-width:220px;padding:12px 14px;border-radius:10px;
+    border:1px solid var(--line);background:var(--navy2);color:var(--white);font-size:15px;outline:none}
+  input[type=search]:focus{border-color:var(--cyan)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--dim);font-size:14px;cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#06222b;font-weight:600}
+  .count{color:var(--dim);font-size:14px;margin:14px 0 26px}
+  section{margin:0 0 34px}
+  section h2{
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);
+    margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  ul{list-style:none;margin:0;padding:0}
+  li{margin:0 0 8px}
+  li a{
+    display:flex;justify-content:space-between;gap:16px;align-items:baseline;
+    padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:var(--navy2);
+    color:var(--white)}
+  li a:hover{border-color:var(--cyan);text-decoration:none}
+  li a .meta{color:var(--dim);font-size:13px;white-space:nowrap}
+  li a:hover .meta{color:var(--cyan)}
+  .note{color:var(--dim);font-size:14px;border-top:1px solid var(--line);padding-top:18px;margin-top:44px}
+  .empty{color:var(--dim);padding:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Airway<span>Twin</span></h1>
+    <p class="lede">Patient-specific surgical robotics simulation and robustness testing: how much room an instrument actually has in a real airway, and where that room runs out.</p>
+  </header>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search files, folders, keywords" aria-label="Search files">
+    <div class="chips" id="chips"></div>
+  </div>
+  <p class="count" id="count"></p>
+
+  <div id="sections"></div>
+
+  <p class="note">Every entry opens the file itself in this repository. The research videos in media/ are other groups' work, redistributed under their own licences; each one carries the paper it comes from and its licence in <a href="media/SOURCES.md">media/SOURCES.md</a>.</p>
+</div>
+
+<script>
+const FILES = [
+  {cat:"Document", path:"README.md", title:"FOR THE ENGINEER", desc:"what this is, what it showed, what it does not claim", tags:"readme overview engineer document"},
+  {cat:"Document", path:"README.pdf", title:"FOR THE ENGINEER (PDF)", desc:"same document, PDF", tags:"readme pdf document"},
+  {cat:"Code", path:"code/01_airway_clearance.py", title:"airway clearance script", desc:"capsule clearance along a planned route", tags:"python code script stl mesh clearance"},
+  {cat:"Code", path:"code/02_airway_clearance_README.md", title:"code README", desc:"method, limits, how to run", tags:"readme code method limits"},
+  {cat:"Code", path:"code/03_requirements.txt", title:"requirements", desc:"numpy, scipy, matplotlib", tags:"requirements install dependencies"},
+  {cat:"Code", path:"code/04_run_3mm_radius_clearance.csv", title:"run output, 3.0 mm capsule", desc:"per-sample table", tags:"csv run output 3mm"},
+  {cat:"Code", path:"code/05_run_6mm_radius_clearance.csv", title:"run output, 6.0 mm capsule", desc:"per-sample table", tags:"csv run output 6mm"},
+  {cat:"Code", path:"code/06_figure_3mm_radius_clearance.png", title:"figure, 3.0 mm capsule", desc:"route and clearance profile", tags:"figure png plot 3mm"},
+  {cat:"Code", path:"code/07_figure_6mm_radius_clearance.png", title:"figure, 6.0 mm capsule", desc:"route and clearance profile, contact marked", tags:"figure png plot 6mm contact"},
+  {cat:"Code", path:"code/08_trachea_mesh_public_domain.stl", title:"trachea mesh (public domain)", desc:"the mesh both runs were made on", tags:"stl mesh model trachea input"},
+  {cat:"Media", path:"media/01_recording_concept_clip_8s.mp4", title:"concept clip", desc:"8 s, synthetic phantom", tags:"video recording clip concept"},
+  {cat:"Media", path:"media/02_recording_offline_demo_walkthrough_15s.mp4", title:"offline demo walkthrough", desc:"15 s, silent", tags:"video recording demo walkthrough"},
+  {cat:"Media", path:"media/03_Zhang2024_Movie1_AI-copilot-bronchoscope_overview_2m17s.mp4", title:"AI co-pilot bronchoscope robot: overview", desc:"research video, CC BY 4.0", tags:"video research bronchoscope overview"},
+  {cat:"Media", path:"media/04_Zhang2024_Movie2_phantom-experiment-A_1m22s.mp4", title:"phantom experiment A", desc:"research video, CC BY 4.0", tags:"video research phantom experiment"},
+  {cat:"Media", path:"media/05_Zhang2024_Movie3_phantom-experiment-B_1m20s.mp4", title:"phantom experiment B", desc:"research video, CC BY 4.0", tags:"video research phantom experiment"},
+  {cat:"Media", path:"media/06_Zhang2024_Movie4_live-porcine-lung_0m58s.mp4", title:"live porcine lung experiment", desc:"research video, CC BY 4.0", tags:"video research porcine in vivo"},
+  {cat:"Media", path:"media/07_Koletsis2007_virtual-bronchoscopy_36s.mp4", title:"virtual bronchoscopy fly-through", desc:"research video, CC BY 2.0", tags:"video research virtual bronchoscopy tumour"},
+  {cat:"Media", path:"media/SOURCES.md", title:"sources and licences", desc:"paper citation and licence for each research video", tags:"sources licences credit citation"},
+  {cat:"Demo", path:"demo/01_offline_demo_bundle.zip", title:"offline demo bundle", desc:"unzip, open OPEN_AirwayTwin.html in Chrome or Edge", tags:"demo zip offline bundle replay"},
+  {cat:"Figures", path:"figures/01_still_concept_clip.jpg", title:"still, concept clip", desc:"demo still", tags:"figure still image concept"},
+  {cat:"Figures", path:"figures/02_still_demo_walkthrough.jpg", title:"still, demo walkthrough", desc:"demo still", tags:"figure still image demo"},
+  {cat:"Figures", path:"figures/03_respiratory_tract_diagram_public_domain.png", title:"respiratory tract diagram (public domain)", desc:"anatomy reference", tags:"figure diagram anatomy public domain"}
+];
+
+const ORDER = ["Document","Code","Media","Demo","Figures"];
+const cats = ["All", ...ORDER];
+let activeCat = "All";
+
+const chipsEl = document.getElementById("chips");
+cats.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.textContent = c;
+  b.setAttribute("aria-pressed", c === activeCat ? "true" : "false");
+  b.onclick = () => { activeCat = c; render(); };
+  chipsEl.appendChild(b);
+});
+
+const qEl = document.getElementById("q");
+qEl.addEventListener("input", render);
+
+function matches(f, q){
+  if (activeCat !== "All" && f.cat !== activeCat) return false;
+  if (!q) return true;
+  const hay = (f.title + " " + f.desc + " " + f.path + " " + f.tags + " " + f.cat).toLowerCase();
+  return q.split(/\s+/).filter(Boolean).every(t => hay.includes(t));
+}
+
+function render(){
+  const q = qEl.value.trim().toLowerCase();
+  document.querySelectorAll(".chip").forEach(b =>
+    b.setAttribute("aria-pressed", b.textContent === activeCat ? "true" : "false"));
+  const shown = FILES.filter(f => matches(f, q));
+  const host = document.getElementById("sections");
+  host.innerHTML = "";
+  let total = 0;
+  ORDER.forEach(cat => {
+    const items = shown.filter(f => f.cat === cat);
+    if (!items.length) return;
+    total += items.length;
+    const sec = document.createElement("section");
+    const h = document.createElement("h2");
+    h.textContent = cat + " (" + items.length + ")";
+    sec.appendChild(h);
+    const ul = document.createElement("ul");
+    items.forEach(f => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = f.path;
+      const t = document.createElement("span");
+      t.textContent = f.title;
+      const m = document.createElement("span");
+      m.className = "meta"; m.textContent = f.desc;
+      a.appendChild(t); a.appendChild(m);
+      li.appendChild(a); ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    host.appendChild(sec);
+  });
+  if (!total) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Nothing matches that search.";
+    host.appendChild(p);
+  }
+  document.getElementById("count").textContent =
+    total + (total === 1 ? " file" : " files") + (activeCat === "All" ? "" : " in " + activeCat);
+}
+render();
+</script>
+</body>
+</html>
