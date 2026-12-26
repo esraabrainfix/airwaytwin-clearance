@@ -61,21 +61,15 @@ Not a device. Not a clinical result. No patient data and no patient-derived mesh
 
 No tissue deformation either: the wall is rigid, and distance is not pressure. There is no force, friction, torque or contact mechanics in the script, no robot model (no kinematics, no tendon behaviour, no control, no articulation limits, and the capsule has no direction), no path planning or optimisation, no registration, no segmentation and no CT handling. You bring a mesh.
 
-## The wider study
+## The wider study is not in this repository
 
-The wider AirwayTwin study ran a Monte Carlo harness over a cohort of real upper-airway meshes, 8,192 trials per case, to ask how often a planned route fails and which anatomical parameter breaks it first.
+Everything above is reproducible from these files. This section is not.
 
-35 meshes were processed, 29 passed quality control and 6 were excluded. The cohort was 30 real upper-airway meshes.
+The wider AirwayTwin study ran a Monte Carlo harness over a cohort of real upper-airway meshes, 8,192 trials per case, to ask how often a planned route fails and which anatomical parameter breaks it first. That harness and those meshes are not included here, so none of the cohort numbers can be reproduced from this repository.
 
-Across the 29 meshes:
+For the record, as reported from that run: 35 meshes were processed, 6 were excluded at quality control, and 29 remained in the cohort. Across those 29, lumen radius ran 7.7 to 14.4 mm, volume 24.3 to 73.3 mL, narrowest section 17.8 to 363 mm2, contact failure 7.46 to 7.53 percent and peak airflow 2.1 to 28.1 m/s, at about 10 s per case on CPU. The worst parameter pair was the same in all 29 cases, breathing amplitude plus registration error, and airway size moved that result by under 0.1 of a point. An earlier idealised-cylinder version, 8,192 trials, reported a 7.6 percent failure rate.
 
-- lumen radius 7.7 to 14.4 mm
-- volume 24.3 to 73.3 mL
-- narrowest section 17.8 to 363 mm2
-- contact failure 7.46 to 7.53 percent
-- peak airflow 2.1 to 28.1 m/s
-
-About 10 seconds per case on CPU. The finding that matters most: the worst parameter pair is the same in all 29 cases, breathing amplitude plus registration error, and airway size changes that result by under 0.1 of a point. Anatomy variety alone does not move the verdict; the assumption about breathing and registration does.
+Treat those as reported, not reproducible. The reproducible part of this project is the clearance check above.
 
 ## What else is in this repository
 
